@@ -1,29 +1,38 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # Lets you trigger the build manually with a button click
+  workflow_dispatch:
 
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
       - name: Checkout code
         uses: actions/checkout@v4
+
+      - name: Unzip web files into app folder
+        run: |
+          mkdir -p app
+          unzip -o YOUR_FILE_NAME.zip -d app
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: 20
 
-      - name: Set up Java (Pre-installed in cloud)
+      - name: Set up Java
         uses: actions/setup-java@v4
         with:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies and sync Capacitor
+      - name: Initialize Capacitor & Generate Android Project
         run: |
-          npm install
+          npm init -y
+          npm install @capacitor/core @capacitor/cli @capacitor/android
+          npx cap init "Auto Browser" "com.autobrowser.app" --web-dir="app"
+          npx cap add android
           npx cap sync android
 
       - name: Build Debug APK
