@@ -19,7 +19,7 @@ jobs:
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: '20'
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -27,10 +27,16 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Install dependencies and sync Capacitor
+      - name: Setup Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Install dependencies and generate Android project
         working-directory: app
         run: |
           npm install
+          if [ ! -d "android" ]; then
+            npx cap add android
+          fi
           npx cap sync android
 
       - name: Build Debug APK
