@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch:
+  workflow_dispatch: # Lets you trigger the build manually with a button click
 
 jobs:
   build:
@@ -13,20 +13,12 @@ jobs:
 
       - name: Unzip app files to root
         run: |
-          sudo apt-get update && sudo apt-get install -y unzip
-          unzip -q -o "*.zip" -d .
-          # If the zip wrapped everything inside a single subfolder, move contents to root
-          if [ ! -f "package.json" ]; then
-            SUBDIR=$(find . -maxdepth 2 -name "package.json" -printf "%h\n" | head -n 1)
-            if [ -n "$SUBDIR" ]; then
-              mv "$SUBDIR"/* "$SUBDIR"/.[!.]* . 2>/dev/null || true
-            fi
-          fi
+          unzip -oq *.zip -d .
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: 20
+          node-version: 24
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -37,6 +29,7 @@ jobs:
       - name: Install dependencies and sync Capacitor
         run: |
           npm install
+          chmod +x node_modules/.bin/*
           npx cap sync android
 
       - name: Build Debug APK
