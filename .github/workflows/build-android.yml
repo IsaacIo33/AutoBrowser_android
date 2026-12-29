@@ -13,7 +13,7 @@ jobs:
 
       - name: Unzip app files to root
         run: |
-          unzip -oq *.zip -d .
+          unzip -oq android.zip -d .
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
