@@ -14,7 +14,7 @@ jobs:
       - name: Unzip web files into app folder
         run: |
           mkdir -p app
-          unzip -o YOUR_FILE_NAME.zip -d app
+          unzip -o andriod.zip -d app
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
