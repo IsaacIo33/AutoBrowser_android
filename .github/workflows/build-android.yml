@@ -1,7 +1,7 @@
 name: Build Android APK
 
 on:
-  workflow_dispatch: # Lets you trigger the build manually with a button click
+  workflow_dispatch:
 
 jobs:
   build:
@@ -11,15 +11,22 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
-      - name: Unzip app files
+      - name: Unzip app files to root
         run: |
-          mkdir -p app
-          unzip -q *.zip -d app
+          sudo apt-get update && sudo apt-get install -y unzip
+          unzip -q -o "*.zip" -d .
+          # If the zip wrapped everything inside a single subfolder, move contents to root
+          if [ ! -f "package.json" ]; then
+            SUBDIR=$(find . -maxdepth 2 -name "package.json" -printf "%h\n" | head -n 1)
+            if [ -n "$SUBDIR" ]; then
+              mv "$SUBDIR"/* "$SUBDIR"/.[!.]* . 2>/dev/null || true
+            fi
+          fi
 
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
-          node-version: '20'
+          node-version: 20
 
       - name: Set up Java
         uses: actions/setup-java@v4
@@ -27,20 +34,13 @@ jobs:
           distribution: 'temurin'
           java-version: '21'
 
-      - name: Setup Android SDK
-        uses: android-actions/setup-android@v3
-
-      - name: Install dependencies and generate Android project
-        working-directory: app
+      - name: Install dependencies and sync Capacitor
         run: |
           npm install
-          if [ ! -d "android" ]; then
-            npx cap add android
-          fi
           npx cap sync android
 
       - name: Build Debug APK
-        working-directory: app/android
+        working-directory: android
         run: |
           chmod +x gradlew
           ./gradlew assembleDebug
@@ -49,4 +49,4 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: app-debug
-          path: app/android/app/build/outputs/apk/debug/app-debug.apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
